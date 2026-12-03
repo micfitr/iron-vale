@@ -1,0 +1,13 @@
+# Fighter artwork
+
+The three GLBs are Iron Vale adaptations of the Flare project's authored fantasy character models, rigs, weapons and animation poses. The adapted GLBs are distributed under [Creative Commons Attribution-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-sa/3.0/). The license is also included in [LICENSE-CC-BY-SA-3.0.txt](LICENSE-CC-BY-SA-3.0.txt).
+
+| Shipped asset | Artists and original work | Blender source used |
+| --- | --- | --- |
+| `hero.glb` | Clint Bellanger, [Isometric Hero and Heroine](https://opengameart.org/content/isometric-hero-and-heroine), CC BY 3.0. Flare also credits Jessica “Zeldyn” Cox for unarmored hero concept art and Naraphim for weapon inspirations, CC BY-SA 3.0. | [Flare HD hero, revision 00d4ca3](https://github.com/flareteam/flare-game-art-src/blob/00d4ca3a2071/art_src_hd/characters/hero/hero.blend) |
+| `raider.glb` | Flare team's elite goblin spearman, derived from Clint Bellanger's [Goblin](https://opengameart.org/content/goblin), CC BY 3.0. Flare's HD credits do not identify the elite variant's individual artist. The HD source repository distributes its artwork under CC BY-SA 3.0. | [Flare HD elite goblin, revision 8830c68](https://github.com/flareteam/flare-game-art-src/blob/8830c68b420b631e09a459e5b0bf87c0e068a558/art_src_hd/characters/goblin/goblin_elite.blend) |
+| `warden.glb` | Clint Bellanger, [Skeleton Warrior](https://opengameart.org/content/skeleton-warrior), CC BY 3.0. Misha designed the skull sword concept, CC BY 3.0. | [Flare HD skeleton, revision 8830c68](https://github.com/flareteam/flare-game-art-src/blob/8830c68b420b631e09a459e5b0bf87c0e068a558/art_src_hd/characters/skeleton/skeleton.blend) |
+
+Iron Vale selected equipment, combined each character into a skinned mesh, and created new UVs, albedo textures, baked ambient occlusion, material finishes and color schemes. The hero adaptation adds a sculpted chest and abdomen, facial details, hair and beard locks, a banded circlet, overlapping shoulder armor, and a layered war skirt with bronze trim. Each GLB contains ten named clips assembled from Flare animation poses. The dodge and heavy clips add a body dip and torso turn respectively.
+
+Further attribution and license details appear in the [HD source credits](https://github.com/flareteam/flare-game-art-src/blob/8830c68b420b631e09a459e5b0bf87c0e068a558/CREDITS.txt), [Flare credits](https://github.com/flareteam/flare-game/wiki/Credits), [source repository license](https://github.com/flareteam/flare-game-art-src/blob/8830c68b420b631e09a459e5b0bf87c0e068a558/LICENSE.txt), and [CC BY 3.0 license](https://creativecommons.org/licenses/by/3.0/).

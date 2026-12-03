@@ -1,40 +1,183 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Iron Vale — Arcade Fantasy Brawler</title><style>*{box-sizing:border-box}body{margin:0;background:#10121b;color:#fff;font:15px system-ui;overflow:hidden}#hud{position:absolute;inset:15px 18px auto;display:flex;justify-content:space-between;pointer-events:none;z-index:3;text-shadow:0 2px 3px #000}#health{width:230px;height:18px;border:2px solid #e8c883;background:#382525;border-radius:5px;overflow:hidden}#fill{height:100%;width:100%;background:linear-gradient(90deg,#b53030,#f67b4b)}#info{font-weight:800;color:#ffdc8e}#help{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:#111b;padding:9px 15px;border-radius:8px;white-space:nowrap;z-index:4}#overlay{position:absolute;inset:0;background:#0b0b15c9;display:flex;align-items:center;justify-content:center;z-index:6}#panel{text-align:center;background:#211e2e;border:2px solid #d7a75c;border-radius:14px;padding:30px;max-width:520px;box-shadow:0 15px 80px #000}h1{font-size:42px;letter-spacing:3px;color:#f7ce78;margin:0 0 8px}p{line-height:1.5}button:disabled{opacity:.55;cursor:wait}button{border:0;border-radius:7px;padding:12px 24px;background:#e4aa53;color:#211b14;font-size:17px;font-weight:900;cursor:pointer}#msg{position:absolute;top:22%;width:100%;text-align:center;font-size:32px;font-weight:900;color:#ffe4a0;text-shadow:0 3px 9px #000;pointer-events:none;z-index:3}#boss{display:none;position:absolute;top:55px;left:50%;transform:translateX(-50%);width:310px;text-align:center;font-weight:bold;color:#ffd0ad;z-index:3}#bossbar{height:13px;border:1px solid #ffd0ad;background:#4d2225}#bossfill{height:100%;width:100%;background:#cf3e55}@media(max-width:650px){#help{font-size:11px;white-space:normal;width:95%;text-align:center}h1{font-size:30px}}body{touch-action:none;overscroll-behavior:none;user-select:none}canvas{display:block}#touch{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}#touch button,#stick{pointer-events:auto;touch-action:none}#stick{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom));width:116px;height:116px;border:2px solid #ffffff66;border-radius:50%;background:#10121b88;display:grid;place-items:center}#knob{width:46px;height:46px;border-radius:50%;background:#e4aa53aa;pointer-events:none}#actions{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,64px);gap:8px}#touch button{padding:0;width:64px;height:56px;border-radius:18px;background:#30283ddd;color:#ffe1a0;border:1px solid #e4aa53;font-size:12px}#touch button.active{background:#e4aa53;color:#211b14}#pauseTouch{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(52px,calc(env(safe-area-inset-top) + 42px));width:44px!important;height:38px!important}#mobileHelp{display:none}@media(pointer:coarse){#touch{display:block}#help,#desktopHelp{display:none}#mobileHelp{display:block}#hud{top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));font-size:12px}#health{width:145px;height:12px}#boss{width:180px;top:48px;font-size:11px}#panel{max-width:90vw;max-height:94dvh;overflow:auto;padding:16px}#panel p{margin:8px 0;font-size:13px}#msg{font-size:22px;top:26%}}</style></head><body><div id="hud"><div><div id="info">IRON VALE · STAGE 1</div><div id="health"><div id="fill"></div></div><div id="stats">HP 100 · Magic 3</div></div><div id="score">SCORE 00000</div></div><div id="boss">THE IRON WARDEN<div id="bossbar"><div id="bossfill"></div></div></div><div id="msg"></div><div id="help">WASD / Arrows: move · J: sword · K: heavy strike · L: magic · Space: dodge · P: pause</div><div id="overlay"><div id="panel"><h1>IRON VALE</h1><p>A playable 2.5D fantasy arcade brawler inspired by classic sword-and-sorcery games. Fight through a burning village and defeat the Iron Warden.</p><p id="desktopHelp"><strong>WASD</strong> to move · <strong>J</strong> attack · <strong>K</strong> heavy · <strong>L</strong> magic · <strong>Space</strong> dodge</p><p id="mobileHelp">Use the left joystick to move and the right buttons to fight. Landscape recommended.</p><button id="start" disabled>LOADING…</button><p id="loadStatus" role="status">Loading 3D engine. Internet connection required.</p></div></div><div id="touch"><div id="stick" aria-label="Movement joystick"><div id="knob"></div></div><div id="actions"><button data-key="KeyJ">Sword</button><button data-key="KeyK">Heavy</button><button data-key="Space">Dodge</button><button data-key="KeyL">Magic</button></div><button id="pauseTouch" aria-label="Pause">Ⅱ</button></div><script>
-const statusEl=document.getElementById('loadStatus');
-const startButton=document.getElementById('start');
-async function boot(){
-try {
-let THREE;
-try { THREE=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'); }
-catch(e){ THREE=await import('https://unpkg.com/three@0.170.0/build/three.module.js'); }
-
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x342c4d);scene.fog=new THREE.Fog(0x342c4d,28,78);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia("(pointer:coarse)").matches?1.25:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
-const camera=new THREE.OrthographicCamera(-11,11,6.2,-6.2,.1,160);const ambient=new THREE.HemisphereLight(0xffd6a5,0x403b63,2);scene.add(ambient);const sun=new THREE.DirectionalLight(0xffb979,2.5);sun.position.set(-8,18,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:30,bottom:-30});scene.add(sun);
-const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.82});const M={ground:mat(0x645b4b),path:mat(0x8a7558),wood:mat(0x6d4335),roof:mat(0x684047),stone:mat(0x74727b),gold:mat(0xe7b45e),steel:mat(0xbcc6cf),skin:mat(0xd5a074),red:mat(0x9d3937),blue:mat(0x32516e),black:mat(0x292c38),fire:new THREE.MeshBasicMaterial({color:0xff872c}),leaf:mat(0x536345)};
-function cube(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}function ball(r,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}function cone(r,h,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.ConeGeometry(r,h,5),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-cube(115,.6,21,M.ground,35,-.35,0);cube(115,.025,8,M.path,35,.01,1);for(let i=0;i<130;i++){const x=Math.random()*105-15,z=(Math.random()-.5)*19;cube(.15,.05,.12,i%2?M.stone:M.wood,x,.045,z)}
-function house(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);cube(4,3.1,3,M.wood,0,1.55,0,g);const roof=cube(4.9,.35,3.8,M.roof,0,3.35,0,g);roof.rotation.z=.14;cube(.85,1.5,.14,M.black,.4,.76,1.53,g);cube(.65,.7,.15,M.gold,-1,2,1.53,g);for(let j=0;j<3;j++){cone(.42,.9,M.fire,-1.2+j*1.15,3.85+(j%2)*.2,.3,g)} }for(let x of [-10,1,13,28,41,57,72]){house(x,-7.6,.8+Math.random()*.3);if(x%2)house(x,8.4,.85)}
-function tree(x,z){cube(.45,2.5,.45,M.wood,x,1.2,z);ball(1.3,M.leaf,x,3,z);ball(.95,M.leaf,x+.8,3.2,z)}for(let x of [-16,8,20,35,49,64,83])tree(x,x%2?10:-10);for(let x of [5,19,38,60]){cube(1.2,.8,.9,M.wood,x,.4,4.8);cube(.9,.7,.8,M.wood,x+.9,.35,5.3)}
-function fighter(color,boss=false){const g=new THREE.Group();const armor=mat(color);const torso=cube(boss?1.3:1,1.45,.68,armor,0,1.7,0,g);ball(.47,M.skin,0,2.75,0,g);cube(.3,.95,.32,M.skin,-.73,1.7,0,g);cube(.3,.95,.32,M.skin,.73,1.7,0,g);cube(.38,1,.43,M.black,-.28,.55,0,g);cube(.38,1,.43,M.black,.28,.55,0,g);cube(.8,.25,.8,M.gold,0,2.4,0,g);cube(.2,1.55,.2,M.steel,.95,1.5,.15,g);cube(.62,.2,.2,M.gold,.95,.9,.15,g);if(boss){cone(.34,.8,M.steel,-.3,3.45,0,g);cone(.34,.8,M.steel,.3,3.45,0,g);g.scale.setScalar(1.4)}scene.add(g);return g}
-const player={g:fighter(0x8d3438),x:-12,z:1,hp:100,magic:3,face:1,cool:0,inv:0,dodge:0,attack:0,score:0};const enemies=[];let wave=0,playing=false,paused=false,ended=false,boss=null,t=0,shake=0;const keys={};onkeydown=e=>{keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(e.code==='KeyP'&&playing)paused=!paused};onkeyup=e=>keys[e.code]=false;
-function spawn(x,z,type='grunt'){const big=type==='boss',hp=big?230:type==='brute'?75:type==='raider'?52:38;const e={g:fighter(big?0x4c435c:type==='brute'?0x6d6a38:type==='raider'?0x34596b:0x565c4c,big),x,z,hp,max:hp,type,cool:Math.random(),hit:0,face:-1};e.g.position.set(x,0,z);enemies.push(e);if(big){boss=e;document.querySelector('#boss').style.display='block'}return e}
-const msg=document.querySelector('#msg');let msgTimeout=0;function announce(s){msg.textContent=s;msgTimeout=2.1}function waveStart(){wave++;if(wave===1){announce('THE VILLAGE IS UNDER ATTACK');spawn(-2,-1);spawn(2,2);spawn(6,-2)}else if(wave===2){announce('THE RAIDERS ARRIVE');spawn(15,1,'raider');spawn(19,-2,'brute');spawn(23,2,'raider');spawn(25,-1)}else if(wave===3){announce('THE IRON WARDEN');spawn(42,0,'boss');spawn(38,-2,'raider');spawn(45,3,'grunt')}else{finish(true)}}
-function effect(x,z,c=0xffce69,r=1){const m=new THREE.Mesh(new THREE.RingGeometry(r*.5,r,20),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.8,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,.15,z);scene.add(m);fx.push({m,life:.3})}const fx=[];
-function strike(heavy=false,magic=false){if(!playing||paused||ended||player.cool>0)return;if(magic&&player.magic<=0)return;player.cool=magic?.8:heavy?.65:.31;player.attack=.22;shake=magic?.24:heavy?.13:.055;if(magic)player.magic--;let hits=0;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-player.x,dz=e.z-player.z,range=magic?7:heavy?2.8:2.15;if(Math.abs(dx)<range&&Math.abs(dz)<(magic?4:1.55)&&(magic||dx*player.face>-.5)){e.hp-=magic?52:heavy?37:19;e.hit=.25;e.x+=player.face*(magic?1.8:.6);hits++;effect(e.x,e.z,magic?0x66c9ff:0xffd071,magic?1.7:.8);if(e.hp<=0){player.score+=e.type==='boss'?1500:100;if(Math.random()<.24&&!magic)player.magic=Math.min(5,player.magic+1)}}}if(magic){effect(player.x,player.z,0x67c7ff,3.2);announce('THUNDER MAGIC!')}else if(hits)effect(player.x+player.face*1.2,player.z,heavy?0xff8d4d:0xffd071,1.1)}
-function finish(win){ended=true;playing=false;document.querySelector('#overlay').style.display='flex';document.querySelector('#panel').innerHTML=`<h1>${win?'VICTORY!':'GAME OVER'}</h1><p>${win?'The village is saved. The Iron Warden has fallen.':'The raiders have overwhelmed you.'}</p><p>Score: ${player.score}</p><button onclick="location.reload()">PLAY AGAIN</button>`}
-function update(dt){t+=dt;if(msgTimeout>0){msgTimeout-=dt;if(msgTimeout<=0)msg.textContent=''}player.cool=Math.max(0,player.cool-dt);player.inv=Math.max(0,player.inv-dt);player.dodge=Math.max(0,player.dodge-dt);player.attack=Math.max(0,player.attack-dt);let dx=0,dz=0;if(keys.KeyA||keys.ArrowLeft)dx--;if(keys.KeyD||keys.ArrowRight)dx++;if(keys.KeyW||keys.ArrowUp)dz--;if(keys.KeyS||keys.ArrowDown)dz++;if(dx||dz){const n=Math.hypot(dx,dz);dx/=n;dz/=n;if(dx)player.face=Math.sign(dx);const speed=player.dodge>0?12:5.6;player.x=THREE.MathUtils.clamp(player.x+dx*speed*dt,-16,87);player.z=THREE.MathUtils.clamp(player.z+dz*speed*dt,-3.6,4.6)}if(keys.Space&&player.dodge<=0&&player.cool<=0){player.dodge=.27;player.inv=.34;player.cool=.48}if(keys.KeyJ){strike()}else if(keys.KeyK){strike(true)}else if(keys.KeyL){strike(false,true)}player.g.position.set(player.x,Math.sin(t*11)*(dx||dz?.06:0),player.z);player.g.rotation.y=player.face===1?0:Math.PI;player.g.children[6].rotation.z=player.attack>0?-.9:0;
-for(const e of enemies){if(e.hp<=0){e.g.visible=false;continue}e.cool-=dt;e.hit=Math.max(0,e.hit-dt);const ex=player.x-e.x,ez=player.z-e.z,dist=Math.hypot(ex,ez);if(dist<13&&dist>1.35){const speed=e.type==='boss'?1.7:e.type==='brute'?1.8:2.5;e.x+=ex/dist*speed*dt;e.z+=ez/dist*speed*.7*dt}e.face=ex>=0?1:-1;e.g.position.set(e.x,e.hit>0?.15:0,e.z);e.g.rotation.y=e.face===1?0:Math.PI;if(dist<1.75&&e.cool<=0){e.cool=e.type==='boss'?1.3:1.6;if(player.inv<=0){player.hp-=e.type==='boss'?19:e.type==='brute'?13:8;player.inv=.65;shake=.12;effect(player.x,player.z,0xff4949,.9);if(player.hp<=0){player.hp=0;finish(false);return}}}}
-if(enemies.length&&enemies.every(e=>e.hp<=0)){if(wave<3){player.hp=Math.min(100,player.hp+18);player.x+=4;waveStart()}else finish(true)}if(boss){document.querySelector('#bossfill').style.width=Math.max(0,boss.hp/boss.max*100)+'%'}document.querySelector('#fill').style.width=player.hp+'%';document.querySelector('#stats').textContent=`HP ${Math.ceil(player.hp)} · Magic ${player.magic}`;document.querySelector('#score').textContent='SCORE '+String(player.score).padStart(5,'0');for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.life-=dt;f.m.scale.multiplyScalar(1+dt*3);f.m.material.opacity=Math.max(0,f.life/.3);if(f.life<=0){scene.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();fx.splice(i,1)}}}
-function render(dt){const aspect=innerWidth/innerHeight;const half=Math.max(6.3,5.2/aspect);camera.left=-half*aspect;camera.right=half*aspect;camera.top=half;camera.bottom=-half;camera.updateProjectionMatrix();const targetX=THREE.MathUtils.clamp(player.x+4,-8,76);camera.position.lerp(new THREE.Vector3(targetX+12,11,20),Math.min(1,dt*3));camera.lookAt(targetX,1.1,0);if(shake>0){camera.position.x+=(Math.random()-.5)*shake;camera.position.y+=(Math.random()-.5)*shake;shake=Math.max(0,shake-dt)}renderer.render(scene,camera)}const clock=new THREE.Clock();function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);if(playing&&!paused)update(dt);render(dt)}loop();document.querySelector('#start').onclick=()=>{document.querySelector('#overlay').style.display='none';playing=true;waveStart()};addEventListener('resize',()=>renderer.setSize(innerWidth,innerHeight));
-
-const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let stickId=null;
-function moveStick(e){const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,d=Math.hypot(x,y),f=Math.min(1,35/(d||1));knob.style.transform=`translate(${x*f}px,${y*f}px)`;keys.KeyA=x< -12;keys.KeyD=x>12;keys.KeyW=y< -12;keys.KeyS=y>12;}
-function clearStick(){stickId=null;knob.style.transform='';for(const k of ['KeyA','KeyD','KeyW','KeyS'])keys[k]=false;}
-stick.addEventListener('pointerdown',e=>{if(stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)moveStick(e)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickId)clearStick()});
-for(const b of document.querySelectorAll('[data-key]')){let id=null;const release=e=>{if(e.pointerId!==id)return;id=null;keys[b.dataset.key]=false;b.classList.remove('active')};b.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;b.setPointerCapture(id);keys[b.dataset.key]=true;b.classList.add('active')});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,release)}
-const pauseButton=document.querySelector('#pauseTouch');pauseButton.onclick=()=>{if(playing){paused=!paused;pauseButton.textContent=paused?'▶':'Ⅱ'}};function clearInputs(){clearStick();for(const k in keys)keys[k]=false;for(const b of document.querySelectorAll('[data-key]'))b.classList.remove('active')}addEventListener('blur',clearInputs);document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInputs();if(playing){paused=true;pauseButton.textContent='▶'}}});
-startButton.disabled=false;startButton.textContent='START GAME';statusEl.textContent='Ready to play.';
-} catch(e){statusEl.textContent='Unable to initialize: '+e.message+'. Open this page in Safari or Chrome over HTTPS.';startButton.textContent='RETRY';startButton.disabled=false;startButton.onclick=()=>location.reload();}
-}
-setTimeout(()=>{if(startButton.disabled)statusEl.textContent='Still loading. If this is a file preview, open the game on an HTTPS website in Safari or Chrome.'},8000);
-boot();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#151115" />
+    <meta
+      name="description"
+      content="Fight your way through Ashfall Village in Iron Vale, a sword-and-sorcery arcade brawler."
+    />
+    <title>Iron Vale · Ashfall Village</title>
+    <link rel="icon" href="assets/blade.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-mode="title">
+    <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <symbol id="blade" viewBox="0 0 24 24">
+          <path
+            d="m18.5 2.5 3-.2-.3 3L9 17.5l-2.5-2.6L18.5 2.5Z"
+            fill="currentColor"
+          />
+          <path
+            d="m4.4 13 6.6 6.6M6.7 17.3l-4 4M1.9 20.1l2 2"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </symbol>
+        <symbol id="audio-on" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14" />
+        </symbol>
+        <symbol id="audio-off" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="pause-icon" viewBox="0 0 24 24">
+          <path d="M8 5v14m8-14v14" stroke-width="3" />
+        </symbol>
+        <symbol id="shield" viewBox="0 0 24 24">
+          <path d="m12 2 8 3v6q-1 6-8 10-7-4-8-10V5z" />
+        </symbol>
+        <symbol id="bolt" viewBox="0 0 24 24">
+          <path
+            d="m14 2-9 12h6l-1 8 9-13h-6z"
+            fill="currentColor"
+            stroke="none"
+          />
+        </symbol>
+        <symbol id="dash" viewBox="0 0 24 24">
+          <path d="m10 4 8 8-8 8M3 6l6 6-6 6" />
+        </symbol>
+        <symbol id="heavy" viewBox="0 0 24 24">
+          <path d="m7 17 10-12 5-2-1 6-12 11z" fill="currentColor" />
+          <path d="m4 14 7 7m-5-3-4 4" />
+        </symbol>
+      </defs>
+    </svg>
+    <main id="arena" aria-label="Ashfall Village battlefield"></main>
+    <div id="vignette"></div>
+    <section id="title-screen" class="screen">
+      <div class="title-art"></div>
+      <div class="title-content">
+        <div class="chapter">
+          <span></span> CHAPTER I <b>◆</b> ASHFALL VILLAGE
+        </div>
+        <h1><span>Iron</span> <span>Vale</span></h1>
+        <div class="filigree">
+          <i></i><svg><use href="#blade" /></svg><i></i>
+        </div>
+        <p>
+          Break the siege of Ashfall Village.<br />Bring down the Iron Warden.
+        </p>
+        <div class="menu-actions">
+          <button id="start" class="gold" disabled>
+            <svg><use href="#blade" /></svg><span>Loading village</span></button
+          ><button class="link-button" id="controls">Controls</button
+          ><button class="link-button" id="credits">Credits</button>
+        </div>
+        <div id="loading" role="status" aria-live="polite">
+          <span id="progress"></span
+          ><small id="load-status">Preparing the battlefield…</small>
+        </div>
+      </div>
+    </section>
+    <div id="hud" hidden>
+      <div class="player-status">
+        <div class="crest">
+          <svg><use href="#blade" /></svg>
+        </div>
+        <div class="vitals">
+          <div class="tag">KARGAN <small id="hp">100 / 100</small></div>
+          <div class="health"><i id="life"></i></div>
+          <div class="magic">
+            <span>THUNDER</span>
+            <div id="charges"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stage">
+        <small>CHAPTER I</small><strong>Ashfall Village</strong>
+      </div>
+      <div class="score">
+        <small>SCORE</small><strong id="score">000000</strong>
+      </div>
+      <div id="boss" hidden>
+        <span>The Iron Warden</span>
+        <div><i id="boss-life"></i></div>
+      </div>
+    </div>
+    <div id="tools">
+      <button
+        id="sound"
+        class="icon-button"
+        aria-label="Mute sound"
+        title="Mute sound"
+      >
+        <svg><use href="#audio-on" /></svg></button
+      ><button
+        id="pause"
+        class="icon-button"
+        hidden
+        aria-label="Pause game"
+        title="Pause game (P)"
+      >
+        <svg><use href="#pause-icon" /></svg>
+      </button>
+    </div>
+    <div id="objective" hidden><span></span><b id="objective-text"></b></div>
+    <div id="controls-strip" hidden>
+      <span><kbd>W A S D</kbd> MOVE</span><span><kbd>J</kbd> SWORD</span
+      ><span><kbd>K</kbd> HEAVY</span><span><kbd>L</kbd> MAGIC</span
+      ><span><kbd>SPACE</kbd> DODGE</span><span><kbd>I</kbd> GUARD</span>
+    </div>
+    <div id="touch" hidden>
+      <div id="stick" aria-label="Movement joystick"><span>✥</span><i></i></div>
+      <div class="touch-actions">
+        <button data-action="block" aria-label="Hold guard">
+          <svg><use href="#shield" /></svg><span>Guard</span>
+        </button>
+        <button data-action="magic" aria-label="Thunder magic">
+          <svg><use href="#bolt" /></svg><span>Magic</span>
+        </button>
+        <button data-action="heavy" aria-label="Heavy strike">
+          <svg><use href="#heavy" /></svg><span>Heavy</span>
+        </button>
+        <button data-action="dodge" aria-label="Dodge">
+          <svg><use href="#dash" /></svg><span>Dodge</span>
+        </button>
+        <button data-action="light" aria-label="Sword attack">
+          <svg><use href="#blade" /></svg><span>Sword</span>
+        </button>
+      </div>
+    </div>
+    <div id="modal" class="screen" hidden>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        class="panel"
+      >
+        <div class="chapter"><span></span> IRON VALE <span></span></div>
+        <h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+        <button id="modal-primary" class="gold"></button
+        ><button id="modal-secondary" class="link-button" hidden></button>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to play Iron Vale.</noscript>
+    <script type="module">
+      import('./src/main.js').catch((error) => {
+        document.querySelector('#load-status').textContent =
+          'Could not load the game. ' + error.message;
+        const start = document.querySelector('#start');
+        start.disabled = false;
+        start.textContent = 'Retry';
+        start.onclick = () => location.reload();
+      });
+    </script>
+  </body>
+</html>
